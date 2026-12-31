@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year 2027, my friend</title>
+<meta name="claude:search" content="An animated New Year 2027 greeting card for a friend. Tap to switch between fireworks, sky lanterns, falling petals and floating hearts, and open a wish. Night sky with large glowing lettering.">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#140f3a,#3b1d5e 65%,#8a3b6b);color:#fff6ea;font-family:Nunito,sans-serif;overflow:hidden;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 16px;box-sizing:border-box}
+h1{font:400 clamp(2.4rem,11vw,5.5rem)/1.35 Pacifico,cursive;margin:0;text-shadow:0 0 24px #ff8fc7}
+h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+p{margin:0;max-width:32ch;line-height:1.6;min-height:6.5em}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+button{font:800 .95rem Nunito,sans-serif;color:#fff6ea;background:#ffffff1a;border:2px solid #ffffff55;border-radius:30px;padding:10px 16px;cursor:pointer}
+button[aria-pressed=true],#wish{background:#ffd166;color:#2a1248;border-color:#ffd166}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){h1 span{animation:none}}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+<h1 aria-label="Happy New Year 2027" id="h"></h1>
+<p id="msg" aria-live="polite">Dear friend, I have a little wish for you. Tap the button to open it.</p>
+<button id="wish">Open my wish 🎁</button>
+<nav id="nav"></nav>
+</main>
+<script>
+const h=document.getElementById('h');
+['Happy','New Year','2027'].forEach((w,l)=>{const d=document.createElement('div');d.setAttribute('aria-hidden','true');[...w].forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch===' '?'\u00a0':ch;s.style.animationDelay=(i*.1+l*.3)+'s';d.append(s)});h.append(d)});
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H,P=[],mode='Fireworks',t=0;
+function size(){const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0)}
+addEventListener('resize',size);size();
+const R=(a,b)=>a+Math.random()*(b-a),col=()=>`hsl(${R(0,360)},95%,68%)`;
+function burst(px,py){const k=col();for(let i=0;i<60;i++){const a=i/60*6.283,s=R(1,4.5);P.push({k:'Fireworks',x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:R(50,90),c:k})}}
+function spawn(){
+if(mode==='Fireworks'){if(t%40===0)burst(R(W*.1,W*.9),R(H*.08,H*.55))}
+else if(t%(mode==='Lanterns'?28:8)===0){const down=mode==='Petals';P.push({k:mode,x:R(0,W),y:down?-20:H+40,vx:R(-.4,.4),vy:down?R(1,2.2):-R(.7,1.8),s:R(10,20),a:R(0,6),life:1500})}}
+function draw(p){
+if(p.k==='Fireworks'){x.globalAlpha=Math.min(1,p.life/40);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.5,0,7);x.fill();p.vy+=.035;p.vx*=.98;p.vy*=.98}
+else{x.save();x.translate(p.x+Math.sin(t/40+p.a)*14,p.y);
+if(p.k==='Lanterns'){x.shadowColor='#ffb347';x.shadowBlur=25;x.fillStyle='#ffa53d';x.beginPath();x.moveTo(-p.s,-p.s);x.quadraticCurveTo(0,-p.s*1.7,p.s,-p.s);x.lineTo(p.s*.65,p.s);x.lineTo(-p.s*.65,p.s);x.fill();x.fillStyle='#fff3b0';x.fillRect(-p.s*.35,p.s*.65,p.s*.7,p.s*.3)}
+else if(p.k==='Petals'){x.rotate(t/30+p.a);x.fillStyle='#ffa6cf';x.beginPath();x.ellipse(0,0,p.s*.7,p.s*.35,0,0,7);x.fill()}
+else{x.font=p.s*1.6+'px serif';x.fillText(p.a>3?'💖':'💜',0,0)}
+x.restore()}
+x.globalAlpha=1}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function loop(){t++;x.clearRect(0,0,W,H);if(!still)spawn();P=P.filter(p=>{p.x+=p.vx;p.y+=p.vy;draw(p);return --p.life>0&&p.y>-60&&p.y<H+60});requestAnimationFrame(loop)})();
+addEventListener('pointerdown',e=>{if(!e.target.closest('button'))burst(e.clientX,e.clientY)});
+const nav=document.getElementById('nav');
+['Fireworks','Lanterns','Petals','Hearts'].forEach(m=>{const b=document.createElement('button');b.textContent=m;b.setAttribute('aria-pressed',m===mode);b.onclick=()=>{mode=m;P=[];[...nav.children].forEach(n=>n.setAttribute('aria-pressed',n===b))};nav.append(b)});
+let timer;
+document.getElementById('wish').onclick=()=>{const text='May 2027 bring you good health, big smiles, and dreams that come true. Thank you for being such a wonderful friend. Happy New Year! 🌸',m=document.getElementById('msg'),a=[...text];let i=0;clearInterval(timer);timer=setInterval(()=>{m.textContent=a.slice(0,++i).join('');if(i>=a.length)clearInterval(timer)},40);for(let j=0;j<4;j++)setTimeout(()=>burst(R(40,W-40),R(60,H*.6)),j*250)};
+</script></body></html>
